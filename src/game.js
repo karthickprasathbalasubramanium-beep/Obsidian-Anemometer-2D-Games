@@ -32,6 +32,30 @@ const WIND_LINES = Array.from({ length: 44 }, (_, index) => ({
   speed: 22 + (index * 7) % 35
 }));
 
+const LAVA_GAPS = [
+  { start: 510, end: 620 },
+  { start: 990, end: 1100 },
+  { start: 1620, end: 1730 },
+  { start: 2180, end: 2290 }
+];
+
+const CRYSTAL_CLUSTERS = [
+  { x: 150, y: 488, color: '#67d6d1', scale: 1 },
+  { x: 705, y: 488, color: '#8db7ff', scale: .8 },
+  { x: 1020, y: 488, color: '#d487ea', scale: 1.1 },
+  { x: 1515, y: 488, color: '#73d9cf', scale: .85 },
+  { x: 2115, y: 488, color: '#9ab9ff', scale: 1.05 },
+  { x: 2570, y: 488, color: '#df8bd7', scale: .9 }
+];
+
+const EMBERS = Array.from({ length: 72 }, (_, index) => ({
+  x: (index * 131 + 43) % WORLD_WIDTH,
+  y: (index * 79 + 37) % 420,
+  size: 1 + (index % 3) * .55,
+  speed: 12 + (index * 7) % 28,
+  phase: index * 1.73
+}));
+
 export class Game {
   constructor(canvas) {
     this.canvas = canvas;
@@ -188,38 +212,47 @@ export class Game {
     context.translate(-this.cameraX, 0);
     this.drawWind(context);
     this.drawLandscape(context);
+    this.drawVolcanicCliffs(context);
+    this.drawAtmosphericFog(context);
+    this.drawLavaRivers(context);
+    this.drawEmbers(context);
     this.drawPlatforms(context);
+    this.drawCrystalClusters(context);
     this.drawShards(context);
     this.drawBeacon(context);
     this.player.draw(context, this.time);
     context.restore();
+    this.drawCinematicLighting(context);
     this.drawVignette(context);
   }
 
   drawSky(context) {
     const sky = context.createLinearGradient(0, 0, 0, HEIGHT);
-    sky.addColorStop(0, '#222a32');
-    sky.addColorStop(.58, '#41484b');
-    sky.addColorStop(1, '#77756a');
+    sky.addColorStop(0, '#121820');
+    sky.addColorStop(.48, '#292a31');
+    sky.addColorStop(.82, '#573b39');
+    sky.addColorStop(1, '#9a5739');
     context.fillStyle = sky;
     context.fillRect(0, 0, WIDTH, HEIGHT);
 
-    const sun = context.createRadialGradient(690 - this.cameraX * .08, 178, 8, 690 - this.cameraX * .08, 178, 165);
-    sun.addColorStop(0, 'rgba(231, 187, 133, .2)');
-    sun.addColorStop(1, 'rgba(231, 187, 133, 0)');
+    const sunX = 695 - this.cameraX * .08;
+    const sun = context.createRadialGradient(sunX, 305, 8, sunX, 305, 270);
+    sun.addColorStop(0, 'rgba(255, 171, 91, .3)');
+    sun.addColorStop(.4, 'rgba(241, 104, 57, .12)');
+    sun.addColorStop(1, 'rgba(231, 94, 48, 0)');
     context.fillStyle = sun;
-    context.fillRect(350, 0, 520, 390);
+    context.fillRect(330, 30, 600, 440);
 
-    for (let index = 0; index < 70; index += 1) {
+    for (let index = 0; index < 48; index += 1) {
       const x = (index * 137 + 41) % WIDTH;
       const y = 52 + (index * 67) % 235;
-      const alpha = .18 + (index % 4) * .08;
-      context.fillStyle = `rgba(236, 231, 215, ${alpha})`;
+      const alpha = .12 + (index % 4) * .05;
+      context.fillStyle = `rgba(251, 204, 159, ${alpha})`;
       context.fillRect(x, y, index % 5 === 0 ? 2 : 1, 1);
     }
 
-    this.drawMountainLayer(context, .17, 340, '#343b40', 90, 235);
-    this.drawMountainLayer(context, .31, 390, '#2b3034', 150, 265);
+    this.drawMountainLayer(context, .12, 405, '#292a31', 158, 210);
+    this.drawMountainLayer(context, .24, 440, '#202127', 190, 275);
   }
 
   drawMountainLayer(context, parallax, baseY, color, amplitude, period) {
@@ -228,9 +261,10 @@ export class Game {
     context.moveTo(-20, HEIGHT);
     for (let x = -20; x <= WIDTH + 20; x += 16) {
       const worldX = x + offset;
-      const ridge = baseY
-        + Math.sin(worldX / period) * amplitude * .38
-        + Math.sin(worldX / (period * .47) + 1.3) * amplitude * .19;
+      const broadPeak = Math.pow(Math.abs(Math.sin(worldX / period)), 2.4);
+      const sharpPeak = Math.pow(Math.max(0, Math.sin(worldX / (period * .43) + .8)), 5);
+      const ridge = baseY - broadPeak * amplitude * .58 - sharpPeak * amplitude * .34
+        + Math.sin(worldX / 83) * 8;
       context.lineTo(x, ridge);
     }
     context.lineTo(WIDTH + 20, HEIGHT);
@@ -257,10 +291,225 @@ export class Game {
 
   drawLandscape(context) {
     const ground = context.createLinearGradient(0, 420, 0, HEIGHT);
-    ground.addColorStop(0, '#292d30');
-    ground.addColorStop(1, '#1d2125');
+    ground.addColorStop(0, '#17191f');
+    ground.addColorStop(1, '#101116');
     context.fillStyle = ground;
     context.fillRect(0, 488, WORLD_WIDTH, HEIGHT - 488);
+  }
+
+  drawVolcanicCliffs(context) {
+    const ridgeY = (x) => 392
+      + Math.sin(x / 147) * 37
+      + Math.sin(x / 59 + 1.3) * 24
+      + Math.cos(x / 311) * 19;
+    const ridge = context.createLinearGradient(0, 315, 0, HEIGHT);
+    ridge.addColorStop(0, '#303039');
+    ridge.addColorStop(.38, '#211f27');
+    ridge.addColorStop(1, '#17161c');
+
+    context.beginPath();
+    context.moveTo(0, HEIGHT);
+    for (let x = 0; x <= WORLD_WIDTH; x += 18) {
+      context.lineTo(x, ridgeY(x));
+    }
+    context.lineTo(WORLD_WIDTH, HEIGHT);
+    context.closePath();
+    context.fillStyle = ridge;
+    context.fill();
+
+    for (let x = 170; x < WORLD_WIDTH; x += 465) {
+      const peak = 270 + ((x / 465) % 3) * 24;
+      context.beginPath();
+      context.moveTo(x - 145, HEIGHT);
+      context.lineTo(x - 122, 430);
+      context.lineTo(x - 88, peak + 76);
+      context.lineTo(x - 56, peak + 43);
+      context.lineTo(x - 20, peak + 55);
+      context.lineTo(x + 6, peak);
+      context.lineTo(x + 35, peak + 29);
+      context.lineTo(x + 72, peak + 20);
+      context.lineTo(x + 112, peak + 85);
+      context.lineTo(x + 145, 438);
+      context.lineTo(x + 158, HEIGHT);
+      context.closePath();
+      const face = context.createLinearGradient(x - 100, peak, x + 120, HEIGHT);
+      face.addColorStop(0, '#302d38');
+      face.addColorStop(.42, '#211f29');
+      face.addColorStop(1, '#16161d');
+      context.fillStyle = face;
+      context.fill();
+
+      context.strokeStyle = 'rgba(177, 139, 131, .2)';
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.moveTo(x + 6, peak + 3);
+      context.lineTo(x - 22, peak + 113);
+      context.lineTo(x - 9, peak + 165);
+      context.stroke();
+    }
+
+    for (let x = 0; x < WORLD_WIDTH; x += 118) {
+      const peak = ridgeY(x + 32);
+      const width = 64 + (x % 3) * 11;
+      context.beginPath();
+      context.moveTo(x, peak + 18);
+      context.lineTo(x + width * .35, peak - 25 - (x % 23));
+      context.lineTo(x + width, peak + 4);
+      context.lineTo(x + width * .72, HEIGHT);
+      context.lineTo(x + width * .2, HEIGHT);
+      context.closePath();
+      context.fillStyle = x % 2 === 0 ? 'rgba(47, 42, 51, .65)' : 'rgba(18, 19, 25, .48)';
+      context.fill();
+
+      context.strokeStyle = 'rgba(151, 110, 102, .16)';
+      context.lineWidth = 1;
+      context.beginPath();
+      context.moveTo(x + width * .35, peak - 20);
+      context.lineTo(x + width * .44, peak + 40);
+      context.lineTo(x + width * .28, peak + 86);
+      context.stroke();
+    }
+
+    context.strokeStyle = 'rgba(218, 145, 105, .22)';
+    context.lineWidth = 1.5;
+    context.beginPath();
+    for (let x = 0; x <= WORLD_WIDTH; x += 18) {
+      const y = ridgeY(x);
+      if (x === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.stroke();
+  }
+
+  drawAtmosphericFog(context) {
+    const left = this.cameraX - 100;
+    const width = WIDTH + 200;
+    context.save();
+    context.globalCompositeOperation = 'screen';
+
+    for (let layer = 0; layer < 3; layer += 1) {
+      const y = 350 + layer * 37 + Math.sin(this.time * .18 + layer) * 13;
+      const gradient = context.createLinearGradient(0, y, 0, y + 94);
+      gradient.addColorStop(0, 'rgba(179, 178, 187, 0)');
+      gradient.addColorStop(.5, `rgba(181, 176, 184, ${.075 - layer * .012})`);
+      gradient.addColorStop(1, 'rgba(181, 176, 184, 0)');
+      context.fillStyle = gradient;
+      context.fillRect(left, y, width, 94);
+    }
+
+    for (let puff = 0; puff < 7; puff += 1) {
+      const x = left + ((puff * 163 + this.time * (9 + puff)) % width);
+      const y = 367 + (puff * 41) % 84 + Math.sin(this.time * .27 + puff) * 9;
+      const haze = context.createRadialGradient(x, y, 5, x, y, 88);
+      haze.addColorStop(0, 'rgba(184, 181, 186, .1)');
+      haze.addColorStop(1, 'rgba(184, 181, 186, 0)');
+      context.fillStyle = haze;
+      context.fillRect(x - 90, y - 70, 180, 140);
+    }
+
+    context.restore();
+  }
+
+  drawLavaRivers(context) {
+    for (const gap of LAVA_GAPS) {
+      const center = (gap.start + gap.end) / 2;
+      const glow = context.createRadialGradient(center, 524, 4, center, 524, 112);
+      glow.addColorStop(0, 'rgba(255, 116, 49, .32)');
+      glow.addColorStop(.46, 'rgba(244, 62, 33, .13)');
+      glow.addColorStop(1, 'rgba(244, 62, 33, 0)');
+      context.fillStyle = glow;
+      context.fillRect(gap.start - 92, 443, gap.end - gap.start + 184, 97);
+
+      const lava = context.createLinearGradient(0, 506, 0, HEIGHT);
+      lava.addColorStop(0, '#f37236');
+      lava.addColorStop(.3, '#d63c22');
+      lava.addColorStop(1, '#681c1b');
+      context.beginPath();
+      context.moveTo(gap.start, HEIGHT);
+      for (let x = gap.start; x <= gap.end; x += 8) {
+        const surface = 511 + Math.sin(x * .045 + this.time * 1.7) * 3;
+        context.lineTo(x, surface);
+      }
+      context.lineTo(gap.end, HEIGHT);
+      context.closePath();
+      context.fillStyle = lava;
+      context.fill();
+
+      context.save();
+      context.lineCap = 'round';
+      context.shadowColor = '#ff6b35';
+      context.shadowBlur = 20;
+      context.strokeStyle = 'rgba(255, 103, 44, .9)';
+      context.lineWidth = 7;
+      context.beginPath();
+      for (let x = gap.start + 3; x <= gap.end - 3; x += 7) {
+        const surface = 512 + Math.sin(x * .045 + this.time * 1.7) * 3;
+        if (x === gap.start + 3) context.moveTo(x, surface);
+        else context.lineTo(x, surface);
+      }
+      context.stroke();
+      context.shadowBlur = 0;
+      context.strokeStyle = 'rgba(255, 205, 119, .9)';
+      context.lineWidth = 2;
+      context.stroke();
+      context.restore();
+    }
+  }
+
+  drawCrystalClusters(context) {
+    for (const cluster of CRYSTAL_CLUSTERS) {
+      const points = [
+        { offset: -18, height: 23, width: 10 },
+        { offset: -5, height: 39, width: 13 },
+        { offset: 9, height: 29, width: 11 },
+        { offset: 20, height: 17, width: 9 }
+      ];
+      for (const point of points) {
+        const x = cluster.x + point.offset * cluster.scale;
+        const baseY = cluster.y;
+        const tipY = baseY - point.height * cluster.scale;
+        const halfWidth = point.width * cluster.scale / 2;
+        context.save();
+        context.shadowColor = cluster.color;
+        context.shadowBlur = 13;
+        context.fillStyle = cluster.color;
+        context.beginPath();
+        context.moveTo(x, tipY);
+        context.lineTo(x + halfWidth, tipY + point.height * cluster.scale * .34);
+        context.lineTo(x + halfWidth * .72, baseY);
+        context.lineTo(x - halfWidth * .72, baseY);
+        context.lineTo(x - halfWidth, tipY + point.height * cluster.scale * .34);
+        context.closePath();
+        context.fill();
+        context.shadowBlur = 0;
+        context.fillStyle = 'rgba(236, 254, 255, .63)';
+        context.beginPath();
+        context.moveTo(x - 1, tipY + 4);
+        context.lineTo(x + halfWidth * .48, tipY + point.height * cluster.scale * .38);
+        context.lineTo(x, baseY - 5);
+        context.closePath();
+        context.fill();
+        context.restore();
+      }
+    }
+  }
+
+  drawEmbers(context) {
+    for (const ember of EMBERS) {
+      const x = ember.x + Math.sin(this.time * .6 + ember.phase) * 16;
+      if (x < this.cameraX - 10 || x > this.cameraX + WIDTH + 10) continue;
+      const y = 520 - ((ember.y + this.time * ember.speed) % 430);
+      const flicker = .55 + Math.sin(this.time * 3 + ember.phase) * .3;
+      context.save();
+      context.globalAlpha = flicker;
+      context.shadowColor = '#ff783b';
+      context.shadowBlur = ember.size * 7;
+      context.fillStyle = ember.size > 2 ? '#ffc06a' : '#f47743';
+      context.beginPath();
+      context.arc(x, y, ember.size, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    }
   }
 
   drawPlatforms(context) {
@@ -337,8 +586,26 @@ export class Game {
   drawVignette(context) {
     const gradient = context.createRadialGradient(WIDTH / 2, HEIGHT / 2, 110, WIDTH / 2, HEIGHT / 2, 650);
     gradient.addColorStop(.45, 'rgba(10, 12, 15, 0)');
-    gradient.addColorStop(1, 'rgba(10, 12, 15, .37)');
+    gradient.addColorStop(1, 'rgba(8, 9, 14, .55)');
     context.fillStyle = gradient;
     context.fillRect(0, 0, WIDTH, HEIGHT);
+  }
+
+  drawCinematicLighting(context) {
+    context.save();
+    context.globalCompositeOperation = 'screen';
+    const bounce = context.createRadialGradient(WIDTH * .52, HEIGHT + 22, 8, WIDTH * .52, HEIGHT + 22, 470);
+    bounce.addColorStop(0, 'rgba(255, 105, 47, .12)');
+    bounce.addColorStop(.48, 'rgba(224, 67, 45, .045)');
+    bounce.addColorStop(1, 'rgba(224, 67, 45, 0)');
+    context.fillStyle = bounce;
+    context.fillRect(0, 0, WIDTH, HEIGHT);
+
+    const rim = context.createRadialGradient(WIDTH * .74, HEIGHT * .58, 4, WIDTH * .74, HEIGHT * .58, 340);
+    rim.addColorStop(0, 'rgba(239, 167, 107, .075)');
+    rim.addColorStop(1, 'rgba(239, 167, 107, 0)');
+    context.fillStyle = rim;
+    context.fillRect(0, 0, WIDTH, HEIGHT);
+    context.restore();
   }
 }
