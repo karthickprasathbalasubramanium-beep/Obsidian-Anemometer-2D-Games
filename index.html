@@ -42,12 +42,44 @@
         <canvas id="game-canvas" width="960" height="540" aria-label="Platform game. Use arrow keys or A and D to move and Space to jump."></canvas>
 
         <div class="screen-overlay" id="screen-overlay">
-          <div class="intro-panel">
-            <span class="eyebrow accent">EXPEDITION 01 // THE BLACK RIDGE</span>
-            <h1>Find your<br><em>true north.</em></h1>
-            <p>The storm scattered six obsidian shards across the ridge. Follow the wind, gather them all, and reach the beacon.</p>
-            <button class="primary-button" id="start-button" type="button">BEGIN EXPEDITION <span aria-hidden="true">↗</span></button>
-            <div class="control-hint"><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> move <span>·</span> <kbd>SPACE</kbd> jump</div>
+          <div class="intro-panel menu-panel">
+            <section class="menu-main" id="main-menu" aria-label="Main menu">
+              <div class="menu-copy">
+                <span class="eyebrow accent menu-kicker"><span class="status-pulse"></span> FIELD ARCHIVE // VOL. 01</span>
+                <h1 class="menu-title">OBSIDIAN<br><em>ANEMOMETER</em></h1>
+                <p class="menu-tagline">A quarry at the edge of the storm.<br>Find the shards. Follow the wind.</p>
+                <button class="primary-button menu-play" id="start-button" type="button">PLAY GAME <span aria-hidden="true">↗</span></button>
+                <nav class="menu-navigation" aria-label="Main menu">
+                  <button type="button" data-menu-page="levels"><span>01</span> LEVEL SELECT <b>↗</b></button>
+                  <button type="button" data-menu-page="story"><span>02</span> THE STORY <b>↗</b></button>
+                  <button type="button" data-menu-page="controls"><span>03</span> HOW TO PLAY <b>↗</b></button>
+                  <button type="button" data-menu-page="settings"><span>04</span> SETTINGS <b>↗</b></button>
+                  <button type="button" data-menu-page="credits"><span>05</span> CREDITS <b>↗</b></button>
+                </nav>
+              </div>
+              <aside class="menu-instrument" aria-label="Selected expedition">
+                <div class="instrument-heading"><span>WIND INSTRUMENT</span><span class="instrument-id">AN—01</span></div>
+                <div class="gauge-stage" aria-hidden="true">
+                  <div class="gauge-orbit orbit-outer"></div>
+                  <div class="gauge-orbit orbit-inner"></div>
+                  <div class="gauge-ticks"></div>
+                  <div class="gauge-needle"><i></i></div>
+                  <div class="gauge-hub">◈</div>
+                  <span class="gauge-label gauge-label-n">N</span>
+                  <span class="gauge-label gauge-label-e">E</span>
+                  <span class="gauge-label gauge-label-s">S</span>
+                  <span class="gauge-label gauge-label-w">W</span>
+                </div>
+                <div class="instrument-readout"><span>BAROMETRIC FLOW</span><b>UNSTABLE <i></i></b></div>
+                <div class="selected-expedition">
+                  <span class="eyebrow">SELECTED EXPEDITION</span>
+                  <strong id="selected-level-name">THE BLACK RIDGE</strong>
+                  <span id="selected-level-detail">STANDARD GUSTS // 6 SHARDS</span>
+                </div>
+                <div class="instrument-footer"><span>RIDGE RESEARCH</span><span>ISSUE 001</span></div>
+              </aside>
+            </section>
+            <section class="menu-subpage" id="menu-subpage" aria-live="polite" hidden></section>
           </div>
         </div>
 
