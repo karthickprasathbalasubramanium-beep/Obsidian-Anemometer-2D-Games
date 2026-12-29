@@ -1,0 +1,180 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  color-scheme: dark;
+  font-family: 'DM Sans', sans-serif;
+  color: #edece7;
+  background: #101318;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --muted: #85898e;
+  --line: rgba(235, 231, 219, .12);
+  --orange: #e9a563;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 48% 47%, rgba(52, 59, 66, .22), transparent 58%),
+    #101318;
+}
+
+button { font: inherit; }
+
+.game-shell {
+  width: min(1120px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 27px 0 20px;
+}
+
+.topbar, .footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.topbar { height: 35px; margin-bottom: 20px; }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #eeeae2;
+  font: 500 11px 'DM Mono', monospace;
+  letter-spacing: .12em;
+  text-decoration: none;
+}
+
+.brand b { color: #a4a6a7; font-weight: 400; }
+.brand-mark { color: var(--orange); font-size: 19px; line-height: 1; }
+.topbar-note, .footer { color: #747980; font: 10px 'DM Mono', monospace; letter-spacing: .1em; }
+.live-dot { display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: #9dc58c; box-shadow: 0 0 9px #9dc58c; }
+
+.game-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(232, 226, 211, .16);
+  background: #20252b;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, .35);
+}
+
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+
+.game-hud {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 1px;
+  min-height: 64px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, rgba(14, 17, 21, .74), rgba(14, 17, 21, 0));
+  pointer-events: none;
+}
+
+.hud-card {
+  min-width: 90px;
+  padding: 2px 14px;
+  border-right: 1px solid rgba(240, 238, 230, .13);
+}
+.objective-card { flex: 1; }
+.eyebrow { display: block; color: #a3a6a8; font: 9px 'DM Mono', monospace; letter-spacing: .12em; }
+.objective-value { display: block; margin-top: 5px; font-size: 12px; font-weight: 500; }
+.hud-value { display: block; margin-top: 4px; font: 500 15px 'DM Mono', monospace; }
+.hud-value small { color: #a3a6a8; font-size: 9px; }
+.hud-muted { color: #999b9b; }
+.wind-arrow { display: inline-block; color: var(--orange); font-size: 17px; }
+.life-icons { display: block; margin-top: 5px; color: var(--orange); font-size: 13px; letter-spacing: 3px; white-space: nowrap; }
+.pause-button {
+  align-self: flex-start;
+  width: 31px;
+  height: 31px;
+  margin: 0 1px 0 auto;
+  border: 1px solid rgba(242, 238, 227, .3);
+  background: rgba(16, 19, 24, .45);
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+  pointer-events: auto;
+}
+.pause-button:hover { background: rgba(233, 165, 99, .2); }
+
+.screen-overlay {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  padding: 76px 8.3% 35px;
+  background: linear-gradient(90deg, rgba(13, 16, 20, .84), rgba(13, 16, 20, .53) 48%, rgba(13, 16, 20, .04));
+  transition: opacity .25s ease, visibility .25s ease;
+}
+.screen-overlay[hidden] { display: none; }
+.intro-panel { max-width: 390px; }
+.accent { color: var(--orange); }
+.intro-panel h1 {
+  margin: 16px 0 13px;
+  color: #f0eee7;
+  font: 500 clamp(36px, 5vw, 58px)/.98 'Space Grotesk', sans-serif;
+  letter-spacing: -.055em;
+}
+.intro-panel h1 em { color: var(--orange); font-style: normal; }
+.intro-panel p { max-width: 340px; margin: 0 0 22px; color: #c0c0bb; font-size: 13px; line-height: 1.65; }
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 15px;
+  border: 0;
+  background: var(--orange);
+  color: #17191c;
+  font: 600 10px 'DM Mono', monospace;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+.primary-button:hover { background: #f4ba7e; }
+.primary-button span { font-size: 16px; }
+.control-hint { margin-top: 20px; color: #b7b7b2; font: 9px 'DM Mono', monospace; letter-spacing: .02em; }
+kbd { display: inline-block; min-width: 20px; margin-right: 3px; padding: 4px 5px; border: 1px solid rgba(239, 236, 228, .24); color: #e6e2d9; text-align: center; font: inherit; }
+.control-hint span { padding: 0 5px; color: var(--orange); }
+
+.touch-controls { display: none; }
+.footer { padding-top: 17px; }
+.footer b { color: #adb0ae; font-weight: 400; }
+.footer-center { color: #555b61; }
+
+@media (max-width: 650px) {
+  .game-shell { width: calc(100% - 24px); padding-top: 14px; }
+  .topbar { margin-bottom: 12px; }
+  .topbar-note { font-size: 8px; }
+  .brand { gap: 6px; font-size: 9px; letter-spacing: .07em; }
+  .game-hud { min-height: 54px; gap: 0; padding: 7px 5px; }
+  .hud-card { min-width: 61px; padding: 2px 7px; }
+  .eyebrow { font-size: 7px; letter-spacing: .06em; }
+  .objective-value { font-size: 10px; }
+  .hud-value { font-size: 12px; }
+  .hud-value small { font-size: 7px; }
+  .life-icons { font-size: 10px; letter-spacing: 1px; }
+  .pause-button { width: 25px; height: 25px; }
+  .screen-overlay { padding: 54px 7% 26px; }
+  .intro-panel { max-width: 280px; }
+  .intro-panel p { font-size: 11px; }
+  .control-hint { font-size: 8px; }
+  .touch-controls { position: absolute; z-index: 2; right: 12px; bottom: 12px; left: 12px; display: flex; justify-content: space-between; pointer-events: none; }
+  .touch-move { display: flex; gap: 7px; }
+  .touch-controls button { width: 45px; height: 45px; border: 1px solid rgba(245, 242, 232, .36); border-radius: 50%; background: rgba(15, 18, 22, .58); color: #f2eee5; font: 18px 'DM Mono', monospace; touch-action: none; pointer-events: auto; }
+  .touch-controls .touch-jump { width: 64px; height: 64px; align-self: flex-end; border-radius: 50%; color: var(--orange); font-size: 10px; }
+  .touch-jump span { font-size: 15px; }
+  .footer { font-size: 8px; }
+  .footer-center { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11151b">
+    <meta name="description" content="Ride the wind, gather obsidian shards, and find the beacon in this 2D platform game.">
+    <title>Obsidian Anemometer</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Obsidian Anemometer home">
+          <span class="brand-mark" aria-hidden="true">◈</span>
+          <span>OBSIDIAN <b>ANEMOMETER</b></span>
+        </a>
+        <div class="topbar-note"><span class="live-dot"></span> WIND FIELD // ACTIVE</div>
+      </header>
+
+      <section class="game-frame" aria-label="Obsidian Anemometer game">
+        <div class="game-hud" aria-live="polite">
+          <div class="hud-card objective-card">
+            <span class="eyebrow">FIELD OBJECTIVE</span>
+            <span class="objective-value" id="objective">Gather the shards</span>
+          </div>
+          <div class="hud-card shard-card">
+            <span class="eyebrow">OBSIDIAN</span>
+            <span class="hud-value"><span id="shards">0</span><span class="hud-muted"> / 6</span></span>
+          </div>
+          <div class="hud-card wind-card">
+            <span class="eyebrow">ANEMOMETER</span>
+            <span class="hud-value"><span class="wind-arrow" id="wind-arrow">→</span> <span id="wind-speed">0.0</span><small> M/S</small></span>
+          </div>
+          <div class="hud-card lives-card">
+            <span class="eyebrow">LIVES</span>
+            <span class="life-icons" id="lives" aria-label="3 lives">● ● ●</span>
+          </div>
+          <button class="pause-button" id="pause-button" type="button" aria-label="Pause game" title="Pause (P)">Ⅱ</button>
+        </div>
+
+        <canvas id="game-canvas" width="960" height="540" aria-label="Platform game. Use arrow keys or A and D to move and Space to jump."></canvas>
+
+        <div class="screen-overlay" id="screen-overlay">
+          <div class="intro-panel">
+            <span class="eyebrow accent">EXPEDITION 01 // THE BLACK RIDGE</span>
+            <h1>Find your<br><em>true north.</em></h1>
+            <p>The storm scattered six obsidian shards across the ridge. Follow the wind, gather them all, and reach the beacon.</p>
+            <button class="primary-button" id="start-button" type="button">BEGIN EXPEDITION <span aria-hidden="true">↗</span></button>
+            <div class="control-hint"><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> move <span>·</span> <kbd>SPACE</kbd> jump</div>
+          </div>
+        </div>
+
+        <div class="touch-controls" aria-label="Touch controls">
+          <div class="touch-move">
+            <button type="button" data-control="left" aria-label="Move left">←</button>
+            <button type="button" data-control="right" aria-label="Move right">→</button>
+          </div>
+          <button class="touch-jump" type="button" data-control="jump" aria-label="Jump">JUMP <span>↑</span></button>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>FIELD NOTES <b>01—06</b></span>
+        <span class="footer-center">A STUDY IN GRAVITY, GUSTS &amp; GLASS</span>
+        <span>© RIDGE RESEARCH <b>26</b></span>
+      </footer>
+    </main>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
